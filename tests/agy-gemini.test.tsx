@@ -44,7 +44,7 @@ const USO = {
 } as const
 
 /** Stands for the engine beneath the mod. */
-function engine(on: On, stdout = USAGE_JSON) {
+function engine(on: On, stdout = USAGE_JSON, onRun?: (argv: readonly string[], env?: Record<string, string>) => void) {
   mock.clock(on, { now: NOW })
   mock.store(on, {
     requests: [
@@ -62,9 +62,10 @@ function engine(on: On, stdout = USAGE_JSON) {
       },
     ],
   })
-  on('process.run', () => ({
-    value: { exitCode: 0, stdout, stderr: '', isStdoutTruncated: false, isStderrTruncated: false },
-  }))
+  on('process.run', (_, e) => {
+    onRun?.(e.argv, e.init?.env)
+    return { value: { exitCode: 0, stdout, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
+  })
   on('tool.register', () => ({ value: { tool: 'mcp__agy-gemini__ask' } }))
   on('command.register', (_, e) => ({ value: { command: e.name } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
@@ -250,4 +251,18 @@ test('a failed check keeps the error visible', async ($, on) => {
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   const out = await $.command.run(USO)
   expect(out.text).toContain('Authentication required')
+})
+
+test('agy is updated once a day, hidden, with its own updater off', async ($, on) => {
+  const runs: { argv: string; env?: Record<string, string> }[] = []
+  engine(on, USAGE_JSON, (argv, env) => runs.push({ argv: argv.join(' '), env }))
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.command.run(USO)
+  await $.command.run(USO)
+  // The update runs after the check, unawaited: let it finish.
+  for (let i = 0; i < 50; i++) await Promise.resolve()
+  const updates = runs.filter(r => r.argv === 'agy update')
+  expect(updates.length).toBe(1)
+  expect(updates[0]?.env?.AGY_CLI_DISABLE_AUTO_UPDATE).toBe('true')
+  expect(runs.every(r => r.env?.AGY_CLI_DISABLE_AUTO_UPDATE === 'true')).toBe(true)
 })

@@ -13,8 +13,10 @@ const AGY = 'agy'
 // agy checks for updates on its own runs; on Windows that check starts a
 // process with no hidden console, which flashes a terminal window. The mod's
 // own runs (the usage check every few minutes, the ask tool) leave it off;
-// `agy update` still updates by hand.
+// The mod runs `agy update` itself, once a day, in the foreground of its own
+// hidden process (see maybeUpdateAgy), so agy stays current with no window.
 const AGY_ENV = { AGY_CLI_DISABLE_AUTO_UPDATE: 'true' }
+const UPDATE_EVERY_MS = 24 * 60 * 60_000
 const POLL_MS = 5 * 60_000
 const LOW_FRACTION = 0.2
 const HISTORY_MAX = 100
@@ -159,10 +161,33 @@ function statusLine(u: Usage): string | undefined {
 }
 
 function checkUsage($: $): Promise<void> {
-  checking ??= runCheck($).finally(() => {
-    checking = undefined
-  })
+  if (checking === undefined) {
+    checking = runCheck($).finally(() => {
+      checking = undefined
+    })
+    // The daily update runs after the check, outside what callers wait for.
+    void checking.then(() => maybeUpdateAgy($)).catch(() => undefined)
+  }
   return checking
+}
+
+/**
+ * Once a day across sessions, `agy update`, while no request of any session is
+ * running (Windows keeps a running agy.exe from being replaced). Its outcome
+ * only matters to the next run, so failures are left alone.
+ */
+async function maybeUpdateAgy($: $): Promise<void> {
+  const now = await $.clock.now()
+  const last = (await $.store.get('agyUpdatedAt')) as number | undefined
+  if (typeof last === 'number' && now - last < UPDATE_EVERY_MS) return
+  const kept = ((await $.store.get('requests')) as GeminiRequest[] | undefined) ?? []
+  if (kept.some(r => isOnBand(r, now))) return
+  await $.store.set('agyUpdatedAt', now)
+  try {
+    await $.process.run([AGY, 'update'], { timeoutMs: 120_000, env: AGY_ENV })
+  } catch {
+    // tried again tomorrow
+  }
 }
 
 async function runCheck($: $): Promise<void> {
