@@ -2,10 +2,23 @@
 
 Mod de [Claude Code](https://claude.com/claude-code) que trae **Gemini** a tus sesiones a través del CLI oficial de Google Antigravity (`agy`), con tu propia suscripción de Google AI. Claude puede pedirle cosas a Gemini, tú ves en vivo lo que Gemini está haciendo y siempre sabes cuánto te queda de los límites de 5 horas y semanal.
 
-```
-claude-agy [Opus 5.5 (medium)] ░░░░░░░░░░ 7% │ ⏱ 24s │ 5h: 28% · Week: 39%
-  ✦ Gemini 4 Neon (low) · Lee README.md y types/index.d.ts… · ● read_file index.d.ts · 13s
-```
+## Capturas
+
+**App de escritorio**, junto a [claude-subagent-statusline](https://github.com/GerardoFC8/claude-subagent-statusline): la fila de Gemini va debajo de la barra de ese plugin, y abajo del cuadro de texto se ven los límites de Gemini.
+
+![App de escritorio con claude-subagent-statusline y la fila de Gemini](docs/app-barra.png)
+
+En la misma barra, junto a subagentes de Claude (Sonnet y Haiku) trabajando a la vez.
+
+![Gemini junto a subagentes de Claude en la barra de claude-subagent-statusline](docs/app-subagentes.png)
+
+**Terminal**, con `/gemini-statusline on`: la fila de Gemini aparece dentro de la status line, debajo de lo que ya mostraba.
+
+![Fila de Gemini dentro de la status line de la terminal](docs/terminal-statusline.png)
+
+**Panel `/gemini`**, con los límites de 5 horas y semanal y el historial de pedidos.
+
+<img src="docs/panel-gemini.png" alt="Panel /gemini con los límites y el historial" width="320">
 
 ## Qué hace
 
@@ -60,6 +73,15 @@ Comandos:
 | **App de escritorio** | Sobre el cuadro de texto. Si otro mod ya dibuja ahí tu barra (por ejemplo, una status line con tus subagentes), la fila de Gemini va **debajo** de la suya, como un subagente más. |
 | **Terminal, sin status line propia** | Sobre el cuadro de texto. |
 | **Terminal, con `/gemini-statusline on`** | Dentro de tu status line, debajo de lo que ya muestra. |
+
+### Con claude-subagent-statusline
+
+[claude-subagent-statusline](https://github.com/GerardoFC8/claude-subagent-statusline) es una status line del mismo autor que muestra el proyecto, el modelo, el costo, el contexto, los límites de Claude y una fila por cada subagente en curso. Trae dos plugins: uno para la terminal (la status line de `settings.json`) y otro para la app de escritorio (`subagent-statusline-desktop`, que la dibuja sobre el cuadro de texto).
+
+Con los dos instalados, Gemini se ve como un subagente más:
+
+- **En la app**, agy-gemini pone su fila debajo de la barra de `subagent-statusline-desktop`, sin configurar nada.
+- **En la terminal**, `/gemini-statusline on` envuelve esa status line y agrega la fila de Gemini debajo de lo que ya muestra.
 
 ### `/gemini-statusline on`
 
