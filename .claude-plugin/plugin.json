@@ -1,6 +1,6 @@
 {
   "name": "agy-gemini",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Panel de Gemini (Antigravity CLI, agy) en Claude Code: límites de 5 horas y semanal, historial de pedidos y una herramienta para consultar a Gemini.",
   "author": { "name": "Gerardo Franco" },
   "license": "MIT",
