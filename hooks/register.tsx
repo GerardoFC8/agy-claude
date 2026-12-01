@@ -10,6 +10,11 @@ import type { Bucket, GeminiRequest, GeminiStep, Usage, UsageGroup } from '../ty
 const PANE = 'agy-gemini'
 const PANE_TITLE = 'Gemini'
 const AGY = 'agy'
+// agy checks for updates on its own runs; on Windows that check starts a
+// process with no hidden console, which flashes a terminal window. The mod's
+// own runs (the usage check every few minutes, the ask tool) leave it off;
+// `agy update` still updates by hand.
+const AGY_ENV = { AGY_CLI_DISABLE_AUTO_UPDATE: 'true' }
 const POLL_MS = 5 * 60_000
 const LOW_FRACTION = 0.2
 const HISTORY_MAX = 100
@@ -167,6 +172,7 @@ async function runCheck($: $): Promise<void> {
     try {
       const ran = await $.process.run([AGY, '-p', '/usage', '--output-format', 'json'], {
         timeoutMs: 60_000,
+        env: AGY_ENV,
       })
       const json = parseAgyJson(ran.stdout)
       const groups = json?.command?.data?.groups
@@ -558,7 +564,7 @@ async function runStreaming(
     if (unflushed >= STEP_TEXT_FLUSH || (unflushed > 0 && state !== 'active')) await flushText()
   }
 
-  const stream = $.process.spawn({ argv, cwd })
+  const stream = $.process.spawn({ argv, cwd, env: AGY_ENV })
   for await (const chunk of stream) {
     if (chunk.stream === 'stderr') {
       stderr = (stderr + chunk.text).slice(-2000)

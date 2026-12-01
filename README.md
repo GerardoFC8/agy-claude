@@ -112,6 +112,7 @@ Cada pedido a agy gasta unos 10.000 tokens de base de tu cuota de Google, aunque
 
 - Usa solo el CLI oficial `agy`, sin modificarlo. El mod nunca lee ni reutiliza los tokens de sesión de Antigravity.
 - Pensado para pedidos puntuales, no para llamar a Gemini en bucle.
+- El mod ejecuta `agy` con la búsqueda automática de actualizaciones apagada (`AGY_CLI_DISABLE_AUTO_UPDATE=true`), porque en Windows esa búsqueda abre por un instante una ventana de terminal. Actualiza agy a mano de vez en cuando con `agy update`.
 
 ## Desarrollo
 
