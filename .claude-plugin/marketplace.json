@@ -1,0 +1,6 @@
+{
+  "name": "agy-gemini",
+  "owner": { "name": "Gerardo Franco" },
+  "description": "Gemini en Claude Code vía el CLI oficial agy: límites a la vista, pedidos en vivo e historial.",
+  "plugins": [{ "name": "agy-gemini", "source": "./" }]
+}
